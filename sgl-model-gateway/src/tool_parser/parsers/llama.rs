@@ -244,7 +244,8 @@ impl ToolParser for LlamaParser {
     }
 
     fn get_format_info(&self, tool_name: &str) -> (String, String, String) {
-        let begin = format!(r#"{{"name":"{}", "arguments":"#, tool_name);
+        // Llama format: {"name": "func", "parameters": {...}}
+        let begin = format!(r#"{{"name": "{}", "parameters": "#, tool_name);
         let end = "}".to_string();
         let trigger = "<|python_tag|>".to_string();
         (begin, end, trigger)

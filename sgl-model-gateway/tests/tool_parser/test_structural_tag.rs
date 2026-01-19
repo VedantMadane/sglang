@@ -37,7 +37,8 @@ fn test_llama_get_format_info() {
     let parser = LlamaParser::new();
     let (begin, end, trigger) = parser.get_format_info("test_function");
 
-    assert_eq!(begin, r#"{"name":"test_function", "arguments":"#);
+    // Llama uses "parameters" not "arguments", with consistent spacing
+    assert_eq!(begin, r#"{"name": "test_function", "parameters": "#);
     assert_eq!(end, "}");
     assert_eq!(trigger, "<|python_tag|>");
 }
@@ -47,8 +48,9 @@ fn test_mistral_get_format_info() {
     let parser = MistralParser::new();
     let (begin, end, trigger) = parser.get_format_info("my_tool");
 
-    assert_eq!(begin, "{\"name\": \"");
-    assert_eq!(end, "\"}");
+    // Mistral format includes tool name and uses "arguments"
+    assert_eq!(begin, r#"{"name": "my_tool", "arguments": "#);
+    assert_eq!(end, "}");
     assert_eq!(trigger, "[TOOL_CALLS]");
 }
 
@@ -57,9 +59,10 @@ fn test_qwen_get_format_info() {
     let parser = QwenParser::new();
     let (begin, end, trigger) = parser.get_format_info("search_tool");
 
-    assert_eq!(begin, "{\"name\": \"");
-    assert_eq!(end, "\"}");
-    assert_eq!(trigger, "<|tool_call|>");
+    // Qwen format includes tool name and uses "arguments"
+    assert_eq!(begin, r#"{"name": "search_tool", "arguments": "#);
+    assert_eq!(end, "}");
+    assert_eq!(trigger, "<tool_call>"); // Actual Qwen trigger, not <|tool_call|>
 }
 
 #[test]
@@ -67,9 +70,10 @@ fn test_json_get_format_info() {
     let parser = JsonParser::new();
     let (begin, end, trigger) = parser.get_format_info("json_func");
 
-    assert_eq!(begin, "{\"name\":\"json_func\", \"arguments\":");
-    assert_eq!(end, "\"}");
-    assert_eq!(trigger, "[TOOL_CALLS]");
+    // JSON format with consistent spacing
+    assert_eq!(begin, r#"{"name": "json_func", "arguments": "#);
+    assert_eq!(end, "}");
+    assert_eq!(trigger, "{"); // JSON triggers on opening brace
 }
 
 // ============================================================================

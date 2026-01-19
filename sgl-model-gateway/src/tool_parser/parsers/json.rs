@@ -304,9 +304,10 @@ impl ToolParser for JsonParser {
     }
 
     fn get_format_info(&self, tool_name: &str) -> (String, String, String) {
-        let begin = format!(r#"{{"name":"{}", "arguments":"#, tool_name);
-        let end = "\"}".to_string();
-        let trigger = "[TOOL_CALLS]".to_string();
+        // JSON format: {"name": "func", "arguments": {...}}
+        let begin = format!(r#"{{"name": "{}", "arguments": "#, tool_name);
+        let end = "}".to_string();
+        let trigger = "{".to_string(); // JSON parser triggers on opening brace
         (begin, end, trigger)
     }
 }

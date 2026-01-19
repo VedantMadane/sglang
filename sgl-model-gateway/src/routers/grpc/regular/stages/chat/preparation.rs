@@ -75,13 +75,16 @@ impl ChatPreparationStage {
         let token_ids = encoding.token_ids().to_vec();
 
         // Step 4: Build tool constraints if needed
+        // TODO: Pass configured_tool_parser from processor/pipeline context
+        // Currently using None (auto-detection) as configured_tool_parser is not
+        // accessible from SharedComponents. See issue #13032 for design details.
         let tool_call_constraint = if let Some(tools) = body_ref.tools.as_ref() {
             constraints::build_tool_call_constraint(
                 tools,
                 &request.tool_choice,
                 request.parallel_tool_calls.unwrap_or(true),
                 &ctx.components.tool_parser_factory,
-                None,
+                None, // TODO: Use configured_tool_parser when available in context
                 &request.model,
             )
                 .map_err(|e| {

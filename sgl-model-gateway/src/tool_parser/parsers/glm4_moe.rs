@@ -339,8 +339,9 @@ impl ToolParser for Glm4MoeParser {
     }
 
     fn get_format_info(&self, tool_name: &str) -> (String, String, String) {
-        let begin = format!(r#"{{"name":"{}", "arguments":"#, tool_name);
-        let end = "\"}".to_string();
+        // GLM4 MoE format: <tool_call>{"name": "func", "arguments": {...}}</tool_call>
+        let begin = format!(r#"{{"name": "{}", "arguments": "#, tool_name);
+        let end = "}".to_string();
         let trigger = "<tool_call>".to_string();
         (begin, end, trigger)
     }

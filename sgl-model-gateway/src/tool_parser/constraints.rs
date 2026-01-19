@@ -98,6 +98,14 @@ fn get_tool_parser(
         if let Some(parser) = factory.registry().create_parser(parser_name) {
             return parser;
         }
+        // Warn if configured parser is invalid - falling back to auto-detection
+        tracing::warn!(
+            configured_parser = %parser_name,
+            model = %model,
+            "Configured tool parser '{}' not found, falling back to auto-detection for model '{}'",
+            parser_name,
+            model
+        );
     }
 
     factory

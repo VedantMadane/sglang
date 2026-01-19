@@ -548,8 +548,9 @@ impl ToolParser for MinimaxM2Parser {
     }
 
     fn get_format_info(&self, tool_name: &str) -> (String, String, String) {
-        let begin = format!(r#"{{"name":"{}", "arguments":"#, tool_name);
-        let end = "\"}".to_string();
+        // MiniMax M2 format: <|tool_calls_section_begin|>{"name": "func", "arguments": {...}}
+        let begin = format!(r#"{{"name": "{}", "arguments": "#, tool_name);
+        let end = "}".to_string();
         let trigger = "<|tool_calls_section_begin|>".to_string();
         (begin, end, trigger)
     }
